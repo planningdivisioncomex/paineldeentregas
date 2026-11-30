@@ -1306,7 +1306,7 @@ function applyFiltersAndRender(activeTabId: string | null = null) {
   }
 
  if (activeStatusFilter) {
-    filteredData = filteredData.filter((row) => !isExternalDeliveryRow(row));
+filteredData = filteredData.filter((row) => !isExternalDeliveryRow(row) && !normalizeText(row["OPERATION SCOPE"] || "").includes("EMPTY RETURN"));
     if (activeStatusFilter === "PENDENTE") {
       filteredData = filteredData.filter((row) => {
         const status = normalizeText(row["STATUS"] || "");
@@ -1435,7 +1435,7 @@ function updateStats() {
   }
 
   // Separa os escopos: Entrega BYD conta apenas os internos da planta
-  const bydDataForStats = dataForStats.filter((d) => !isExternalDeliveryRow(d));
+  const bydDataForStats = dataForStats.filter((d) => !isExternalDeliveryRow(d) && !normalizeText(d["OPERATION SCOPE"] || "").includes("EMPTY RETURN"));
   const total = bydDataForStats.length;
   const delivered = bydDataForStats.filter((d) => normalizeText(d["STATUS"] || "") === "ENTREGUE" && isRowCompletedInOperationalTime(d)).length;
   const inTransit = bydDataForStats.filter((d) => normalizeText(d["STATUS"] || "") === "A CAMINHO").length;
