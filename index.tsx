@@ -1322,6 +1322,16 @@ filteredData = filteredData.filter((row) => !isExternalDeliveryRow(row) && !norm
         const status = normalizeText(row["STATUS"] || "");
         return status === "AGUARDANDO DESOVA" || (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row));
       });
+      } else if (activeStatusFilter === "EM_OPERACAO") {
+      filteredData = filteredData.filter((row) => {
+        const status = normalizeText(row["STATUS"] || "");
+        return (
+          status === "A CAMINHO" ||
+          status === "IN LINE OUTSIDE BYD" ||
+          status === "AGUARDANDO DESOVA" ||
+          (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row))
+        );
+      });
     } else {
       filteredData = filteredData.filter((row) => normalizeText(row["STATUS"] || "") === activeStatusFilter);
     }
