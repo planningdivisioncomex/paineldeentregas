@@ -1488,7 +1488,7 @@ if (!summaryStats) return;
 
   /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
-    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums">
+<div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
       <!-- Cabeçalho -->
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
         <div>
