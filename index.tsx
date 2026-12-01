@@ -1627,7 +1627,7 @@ if (!summaryStats) return;
           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${erBadge.cls}">${erBadge.label}</span>
         </div>
 
-        <div class="flex items-center gap-5 my-2">
+<div class="flex flex-col items-center gap-4 my-3">
           <!-- Donut SVG -->
           <div class="relative w-24 h-24 shrink-0">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 96 96">
@@ -1643,7 +1643,7 @@ if (!summaryStats) return;
           </div>
 
           <!-- Métricas clicáveis -->
-          <div class="flex-1 space-y-3">
+          <div class="w-full space-y-3">
             <div data-er-status="PROGRAMADO" class="cursor-pointer pb-2.5 border-b border-slate-100 dark:border-slate-700 rounded px-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all ${activeEmptyReturnFilter === "PROGRAMADO" ? "ring-2 ring-teal-500/60" : ""}">
               <div class="text-[11px] text-slate-400 font-medium">Programado</div>
               <div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${erProgramado}</div>
@@ -1740,14 +1740,14 @@ if (!summaryStats) return;
         .join("");
 
       externalDeliveryStats.innerHTML = `
-        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full">
           <div class="mb-4">
             <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">ENTREGA EXTERNA</h3>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativo de eficiência por armazém externo (ordenado por performance)</p>
           </div>
 
           <!-- 4 KPIs de Destaque no Topo -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+         <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div data-ext-site="ALL_EXTERNAL" class="cursor-pointer rounded-xl bg-slate-900 dark:bg-slate-950 text-white p-3.5 transition-all hover:opacity-95 ${activeExternalFilter === "ALL_EXTERNAL" ? "ring-2 ring-indigo-500" : ""}">
               <div class="text-[11px] font-medium text-slate-300">Total Externo</div>
               <div class="text-2xl font-black mt-1 leading-tight">${extTotal}</div>
