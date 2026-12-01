@@ -1644,7 +1644,7 @@ if (!summaryStats) return;
           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${erBadge.cls}">${erBadge.label}</span>
         </div>
 
-<div class="flex flex-col items-center gap-4 my-3">
+<div class="flex items-center gap-5 my-2">
           <!-- Donut SVG -->
           <div class="relative w-24 h-24 shrink-0">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 96 96">
@@ -1660,7 +1660,7 @@ if (!summaryStats) return;
           </div>
 
           <!-- Métricas clicáveis -->
-          <div class="w-full space-y-3">
+         <div class="flex-1 space-y-3">
             <div data-er-status="PROGRAMADO" class="cursor-pointer pb-2.5 border-b border-slate-100 dark:border-slate-700 rounded px-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all ${activeEmptyReturnFilter === "PROGRAMADO" ? "ring-2 ring-teal-500/60" : ""}">
               <div class="text-[11px] text-slate-400 font-medium">Programado</div>
               <div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${erProgramado}</div>
