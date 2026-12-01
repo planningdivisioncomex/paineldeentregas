@@ -151,23 +151,23 @@
 <!-- Título oculto (o novo título FLUXO DE ENTREGA BYD agora fica dentro do card) -->
         <div id="delivery-stats-title" class="hidden"></div>
 
-        <!-- Bloco 1: Fluxo de Entrega BYD -->
-        <div id="summary-stats" class="hidden mb-6">
-            <!-- Fluxo de Entrega BYD será injetado aqui -->
-        </div>
+<!-- Grid Unificado na Mesma Linha: Fluxo BYD (5) | Vazios (3) | Externa (4) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 mb-6 items-stretch">
+            <!-- Esquerda: Fluxo de Entrega BYD -->
+            <div id="summary-stats" class="hidden xl:col-span-5">
+                <!-- Fluxo de Entrega BYD será injetado aqui -->
+            </div>
 
-        <!-- Bloco 2: Grid em 2 Colunas (Devolução de Vazios 4 cols + Entrega Externa 8 cols) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 items-start">
-            <!-- Esquerda: Devolução de Vazios -->
-            <div id="empty-return-section" class="hidden lg:col-span-4">
-                <div id="empty-return-stats">
+            <!-- Meio: Devolução de Vazios -->
+            <div id="empty-return-section" class="hidden xl:col-span-3">
+                <div id="empty-return-stats" class="h-full">
                     <!-- Card Donut de Devolução de Vazios será injetado aqui -->
                 </div>
             </div>
 
             <!-- Direita: Entrega Externa -->
-            <div id="external-delivery-section" class="hidden lg:col-span-8">
-                <div id="external-delivery-stats">
+            <div id="external-delivery-section" class="hidden xl:col-span-4">
+                <div id="external-delivery-stats" class="h-full">
                     <!-- Card de Entrega Externa será injetado aqui -->
                 </div>
             </div>
