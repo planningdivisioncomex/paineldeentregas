@@ -1471,172 +1471,208 @@ function updateStats() {
     return classes;
   };
 
-  if (!summaryStats) return;
+if (!summaryStats) return;
+
+  const fmtPct = (count: number, base: number) =>
+    base === 0 ? "0,0%" : `${((count / base) * 100).toFixed(1).replace(".", ",")}%`;
+  const rawPct = (count: number, base: number) =>
+    base === 0 ? 0 : (count / base) * 100;
+
+  const inOperation = inTransit + inLineOutsideByd + awaitingUnload;
+
+  const isStatusActive = (s: string) =>
+    activeStatusFilter === s || (activeStatusFilter === null && s === "ALL" && !activeEmptyReturnFilter && !activeExternalFilter);
+
+  const ringClass = (s: string, color = "ring-blue-500/60 border-blue-400") =>
+    isStatusActive(s) ? `ring-2 ${color}` : "";
+
+  /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
-    <div class="${getCardClasses("ALL")}" data-status="ALL">
-      <div class="bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-box-open text-sm"></i>
-      </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("totalContainers")}">${t("totalContainers")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${total}</div>
-      </div>
-    </div>
-
-    <div class="${getCardClasses("ENTREGUE")}" data-status="ENTREGUE">
-      <div class="bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-check-circle text-sm"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("delivered")}">${t("delivered")}</div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${delivered}</span>
-          <span class="text-[9px] font-bold text-green-600 dark:text-green-400">${getPercentage(delivered)}</span>
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums">
+      <!-- Cabeçalho -->
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">FLUXO DE ENTREGA BYD</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Acompanhamento em tempo real da esteira de recebimento na planta</p>
         </div>
-        <div class="text-[8px] text-slate-400 dark:text-slate-500 font-medium leading-none mt-0.5 truncate" title="${currentLanguage === "pt" ? "Apenas containers já descarregados no Tempo de Operação" : "Only containers unloaded in Operation Time"}">${currentLanguage === "pt" ? "Descarregados" : "Unloaded"}</div>
-      </div>
-    </div>
-
-    <div class="${getCardClasses("AGUARDANDO DESOVA")}" data-status="AGUARDANDO DESOVA">
-      <div class="bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-box text-sm"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("awaitingUnload")}">${t("awaitingUnload")}</div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${awaitingUnload}</span>
-          <span class="text-[9px] font-bold text-purple-600 dark:text-purple-400">${getPercentage(awaitingUnload)}</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Entregues (${fmtPct(delivered, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Em Operação (${fmtPct(inOperation, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-600"></span>Não Coletados (${fmtPct(pending, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Backlog (${fmtPct(backlog, total)})</span>
         </div>
-        <div class="text-[8px] text-slate-400 dark:text-slate-500 font-medium leading-none mt-0.5 truncate" title="${currentLanguage === "pt" ? "Manual + (Entregues não descarregados)" : "Manual + (Delivered but not unloaded)"}">${currentLanguage === "pt" ? "Não Descarregados" : "Not Unloaded"}</div>
       </div>
-    </div>
 
-    <div class="${getCardClasses("IN LINE OUTSIDE BYD")}" data-status="IN LINE OUTSIDE BYD">
-      <div class="bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-road text-sm"></i>
+      <!-- Barra Empilhada 100% -->
+      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden flex gap-0.5 mb-5">
+        ${delivered > 0 ? `<div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${rawPct(delivered, total)}%" title="Entregues: ${delivered}"></div>` : ""}
+        ${inOperation > 0 ? `<div class="bg-blue-500 h-full transition-all duration-500" style="width: ${rawPct(inOperation, total)}%" title="Em Operação: ${inOperation}"></div>` : ""}
+        ${pending > 0 ? `<div class="bg-slate-300 dark:bg-slate-500 h-full transition-all duration-500" style="width: ${rawPct(pending, total)}%" title="Não Coletados: ${pending}"></div>` : ""}
+        ${backlog > 0 ? `<div class="bg-amber-500 h-full transition-all duration-500" style="width: ${rawPct(backlog, total)}%" title="Backlog: ${backlog}"></div>` : ""}
       </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("STATUS_IN_LINE_OUTSIDE_BYD")}">${t("STATUS_IN_LINE_OUTSIDE_BYD")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${inLineOutsideByd}</div>
-        <div class="text-[9px] font-bold text-sky-600 dark:text-sky-400">${getPercentage(inLineOutsideByd)}</div>
-      </div>
-    </div>
 
-    <div class="${getCardClasses("A CAMINHO")}" data-status="A CAMINHO">
-      <div class="bg-yellow-100 dark:bg-yellow-900/50 text-yellow-600 dark:text-yellow-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-truck text-sm"></i>
-      </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("inTransit")}">${t("inTransit")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${inTransit}</div>
-        <div class="text-[9px] font-bold text-yellow-600 dark:text-yellow-400">${getPercentage(inTransit)}</div>
-      </div>
-    </div>
+      <!-- Pipeline em 3 Blocos Empilhados (igual ao print de referência) -->
+      <div class="space-y-3 mb-4">
+        <!-- 1. Agendados -->
+        <div data-status="ALL" class="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4 hover:border-blue-300 transition-all ${ringClass("ALL")}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">1. Agendados</span>
+            <span class="text-[11px] font-medium text-slate-400">Base</span>
+          </div>
+          <div class="text-3xl font-black text-slate-900 dark:text-white leading-tight">${total}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">100% programado BYD</div>
+        </div>
 
-    <div class="${getCardClasses("PENDENTE")}" data-status="PENDENTE">
-      <div class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-hourglass-half text-sm"></i>
-      </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("pending")}">${t("pending")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${pending}</div>
-        <div class="text-[9px] font-bold text-slate-600 dark:text-slate-400">${getPercentage(pending)}</div>
-      </div>
-    </div>
+        <!-- 2. Em Operação (Card Consolidado 3 em 1) -->
+        <div data-status="EM_OPERACAO" class="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4 hover:border-blue-300 transition-all ${ringClass("EM_OPERACAO")}">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>2. Em Operação
+            </span>
+            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/40 px-2.5 py-0.5 rounded-md">${fmtPct(inOperation, total)} do total</span>
+          </div>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="text-3xl font-black text-blue-600 dark:text-blue-400 leading-tight">${inOperation}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Containers ativos</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 md:max-w-xl">
+              <div data-status="A CAMINHO" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("A CAMINHO")}">
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">A Caminho</div>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span class="text-lg font-extrabold text-slate-900 dark:text-white">${inTransit}</span>
+                  <span class="text-[11px] text-slate-400">${fmtPct(inTransit, total)}</span>
+                </div>
+              </div>
+              <div data-status="IN LINE OUTSIDE BYD" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("IN LINE OUTSIDE BYD")}">
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Fila Fora BYD</div>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span class="text-lg font-extrabold text-slate-900 dark:text-white">${inLineOutsideByd}</span>
+                  <span class="text-[11px] text-slate-400">${fmtPct(inLineOutsideByd, total)}</span>
+                </div>
+              </div>
+              <div data-status="AGUARDANDO DESOVA" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("AGUARDANDO DESOVA")}">
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Aguard. Desova</div>
+                <div class="flex items-baseline gap-1.5 mt-1">
+                  <span class="text-lg font-extrabold text-slate-900 dark:text-white">${awaitingUnload}</span>
+                  <span class="text-[11px] text-slate-400">${fmtPct(awaitingUnload, total)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-    <div class="${getCardClasses("ADIADO")}" data-status="ADIADO">
-      <div class="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-calendar-alt text-sm"></i>
+        <!-- 3. Entregues -->
+        <div data-status="ENTREGUE" class="cursor-pointer rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 hover:border-emerald-400 transition-all ${ringClass("ENTREGUE", "ring-emerald-500/60 border-emerald-500")}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">3. Entregues</span>
+            <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/50 px-2.5 py-0.5 rounded-md">${fmtPct(delivered, total)}</span>
+          </div>
+          <div class="text-3xl font-black text-emerald-700 dark:text-emerald-400 leading-tight">${delivered}</div>
+          <div class="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">Descarregados com sucesso</div>
+        </div>
       </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="${t("postponed")}">${t("postponed")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${postponed}</div>
-        <div class="text-[9px] font-bold text-indigo-600 dark:text-indigo-400">${getPercentage(postponed)}</div>
-      </div>
-    </div>
 
-    <div class="${getCardClasses("BACKLOG")}" data-status="BACKLOG">
-      <div class="bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-history text-sm"></i>
-      </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate" title="Backlog">Backlog</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${backlog}</div>
-        <div class="text-[9px] font-bold text-orange-600 dark:text-orange-400">${getPercentage(backlog)}</div>
-      </div>
-    </div>
-
-    <div class="${getCardClasses("CANCELADO")}" data-status="CANCELADO">
-      <div class="bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-        <i class="fas fa-times-circle text-sm"></i>
-      </div>
-      <div class="min-w-0">
-        <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate">${t("canceled")}</div>
-        <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${canceled}</div>
-<div class="text-[9px] font-bold text-red-600 dark:text-red-400">${getPercentage(canceled)}</div>
+      <!-- Faixa Inferior Discreta: Não Coletados & Exceções -->
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-700/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">NÃO COLETADOS &amp; EXCEÇÕES</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" data-status="PENDENTE" class="cursor-pointer px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200/80 text-slate-700 dark:text-slate-200 transition-all ${ringClass("PENDENTE")}">
+            Não Coletados: <strong class="font-extrabold text-slate-900 dark:text-white">${pending}</strong> <span class="text-slate-500 dark:text-slate-400">(${fmtPct(pending, total)})</span>
+          </button>
+          <button type="button" data-status="BACKLOG" class="cursor-pointer px-3 py-1 rounded-lg transition-all ${backlog > 0 ? "bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300 hover:bg-amber-100" : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"} ${ringClass("BACKLOG", "ring-amber-500/60 border-amber-500")}">
+            ${backlog > 0 ? `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 align-middle"></span>` : ""}Backlog: <strong class="font-extrabold">${backlog}</strong>${backlog > 0 ? ` <span>(${fmtPct(backlog, total)})</span>` : ""}
+          </button>
+          <button type="button" data-status="ADIADO" class="cursor-pointer px-2.5 py-1 rounded-lg transition-all ${postponed > 0 ? "bg-indigo-50 text-indigo-700 font-semibold" : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"} ${ringClass("ADIADO")}">
+            Adiados: <strong>${postponed}</strong>
+          </button>
+          <button type="button" data-status="CANCELADO" class="cursor-pointer px-2.5 py-1 rounded-lg transition-all ${canceled > 0 ? "bg-rose-50 text-rose-700 font-semibold" : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"} ${ringClass("CANCELADO", "ring-rose-500/60 border-rose-400")}">
+            Cancelados: <strong>${canceled}</strong>
+          </button>
+        </div>
       </div>
     </div>
   `;
 
-  // --- RENDERIZAÇÃO DOS 3 CARDS DE DEVOLUÇÃO DE VAZIOS ---
+  /* ================= BLOCO 2 (ESQUERDA): DEVOLUÇÃO DE VAZIOS ================= */
   if (emptyReturnSection && emptyReturnStats) {
     const emptyReturnRows = dataForStats.filter((d) => isEmptyReturnOperation(d));
     const erProgramado = emptyReturnRows.length;
     const erDevolvido = emptyReturnRows.filter((d) => isEmptyReturnCompleted(d)).length;
     const erPendente = Math.max(0, erProgramado - erDevolvido);
-    const getErPct = (count: number) => (erProgramado === 0 ? "0.0%" : `${((count / erProgramado) * 100).toFixed(1)}%`);
+    const erDevPctNum = rawPct(erDevolvido, erProgramado);
+    const erPendPctNum = rawPct(erPendente, erProgramado);
 
-    const getErCardClasses = (filterKey: "PROGRAMADO" | "DEVOLVIDO" | "PENDENTE") => {
-      const isActive = activeEmptyReturnFilter === filterKey;
-      let classes =
-        "summary-card bg-white dark:bg-slate-800 p-3 rounded-lg shadow-sm border flex items-center cursor-pointer transition-all duration-200";
-      if (isActive) classes += " border-teal-500 ring-2 ring-teal-500/50 scale-[1.02] z-10";
-      else classes += " border-slate-200 dark:border-slate-700 hover:border-teal-300";
-      return classes;
-    };
+    const erBadge =
+      erProgramado === 0
+        ? { label: "Sem dados", cls: "bg-slate-100 text-slate-500" }
+        : erPendPctNum >= 50
+          ? { label: "Crítico", cls: "bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800" }
+          : erPendPctNum >= 20
+            ? { label: "Atenção", cls: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800" }
+            : { label: "No ritmo", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800" };
+
+    const radius = 38;
+    const circumference = 2 * Math.PI * radius;
+    const strokeDashoffset = circumference - (erDevPctNum / 100) * circumference;
 
     emptyReturnSection.classList.toggle("hidden", dataForStats.length === 0);
-    deliveryStatsTitle?.classList.toggle("hidden", dataForStats.length === 0);
     emptyReturnStats.innerHTML = `
-      <div class="${getErCardClasses("PROGRAMADO")}" data-er-status="PROGRAMADO">
-        <div class="bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-          <i class="fas fa-calendar-check text-sm"></i>
+      <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">DEVOLUÇÃO DE VAZIOS</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Operação de retorno (Swap)</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${erBadge.cls}">${erBadge.label}</span>
         </div>
-        <div class="min-w-0">
-          <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate">Programado</div>
-          <div class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${erProgramado}</div>
-        </div>
-      </div>
 
-      <div class="${getErCardClasses("DEVOLVIDO")}" data-er-status="DEVOLVIDO">
-        <div class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-          <i class="fas fa-check-double text-sm"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate">Devolvido</div>
-          <div class="flex items-baseline gap-1.5">
-            <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${erDevolvido}</span>
-            <span class="text-[9px] font-bold text-emerald-600 dark:text-emerald-400">${getErPct(erDevolvido)}</span>
+        <div class="flex items-center gap-5 my-2">
+          <!-- Donut SVG -->
+          <div class="relative w-24 h-24 shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="${radius}" fill="none" stroke="currentColor" stroke-width="9" class="text-rose-200/80 dark:text-rose-900/40"></circle>
+              <circle cx="48" cy="48" r="${radius}" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"
+                stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${strokeDashoffset.toFixed(1)}"
+                class="text-emerald-500 transition-all duration-700"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-base font-black text-slate-900 dark:text-white leading-none">${fmtPct(erDevolvido, erProgramado)}</span>
+              <span class="text-[10px] text-slate-400 mt-0.5">Devolvido</span>
+            </div>
+          </div>
+
+          <!-- Métricas clicáveis -->
+          <div class="flex-1 space-y-3">
+            <div data-er-status="PROGRAMADO" class="cursor-pointer pb-2.5 border-b border-slate-100 dark:border-slate-700 rounded px-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all ${activeEmptyReturnFilter === "PROGRAMADO" ? "ring-2 ring-teal-500/60" : ""}">
+              <div class="text-[11px] text-slate-400 font-medium">Programado</div>
+              <div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${erProgramado}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div data-er-status="DEVOLVIDO" class="cursor-pointer rounded px-1.5 py-1 -mx-1.5 hover:bg-emerald-50/60 dark:hover:bg-emerald-900/20 transition-all ${activeEmptyReturnFilter === "DEVOLVIDO" ? "ring-2 ring-emerald-500/60" : ""}">
+                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Devolvidos</div>
+                <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight">${erDevolvido}</div>
+              </div>
+              <div data-er-status="PENDENTE" class="cursor-pointer rounded px-1.5 py-1 -mx-1.5 hover:bg-rose-50/60 dark:hover:bg-rose-900/20 transition-all ${activeEmptyReturnFilter === "PENDENTE" ? "ring-2 ring-rose-500/60" : ""}">
+                <div class="text-[11px] text-rose-600 dark:text-rose-400 font-medium">Pendentes</div>
+                <div class="text-lg font-extrabold text-rose-600 dark:text-rose-400 leading-tight">${erPendente}</div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="${getErCardClasses("PENDENTE")}" data-er-status="PENDENTE">
-        <div class="bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 rounded-full h-8 w-8 flex items-center justify-center mr-2 flex-shrink-0">
-          <i class="fas fa-clock text-sm"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-slate-500 dark:text-slate-400 text-[9px] font-semibold uppercase tracking-wider truncate">Pendentes</div>
-          <div class="flex items-baseline gap-1.5">
-            <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${erPendente}</span>
-            <span class="text-[9px] font-bold text-amber-600 dark:text-amber-400">${getErPct(erPendente)}</span>
-          </div>
+        <!-- Rodapé Taxa de Pendência -->
+        <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between text-xs">
+          <span class="text-slate-500 dark:text-slate-400">Taxa de pendência atual</span>
+          <span class="font-extrabold ${erPendPctNum >= 50 ? "text-rose-600 dark:text-rose-400" : erPendPctNum >= 20 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}">
+            ${fmtPct(erPendente, erProgramado)} (${erPendente} vazios)
+          </span>
         </div>
       </div>
     `;
   }
 
-  // --- RENDERIZAÇÃO DOS CARDS DE ENTREGA EXTERNA ---
+  /* ================== BLOCO 2 (DIREITA): ENTREGA EXTERNA ================== */
   if (externalDeliverySection && externalDeliveryStats) {
     const externalRows = dataForStats.filter((d) => isExternalDeliveryRow(d));
     externalDeliverySection.classList.toggle("hidden", externalRows.length === 0);
@@ -1646,7 +1682,6 @@ function updateStats() {
       const extDelivered = externalRows.filter((d) => normalizeText(d["STATUS"] || "") === "ENTREGUE").length;
       const extUnloadTotal = externalRows.filter((d) => isExternalUnloadRow(d)).length;
       const extNoUnloadTotal = extTotal - extUnloadTotal;
-      const extPct = extTotal > 0 ? `${((extDelivered / extTotal) * 100).toFixed(1)}%` : "0.0%";
 
       const bySite: Record<string, { total: number; delivered: number; unload: number; unloadDone: number; noUnload: number; noUnloadDone: number }> = {};
       externalRows.forEach((row) => {
@@ -1665,37 +1700,39 @@ function updateStats() {
         }
       });
 
-      const getExtCardClasses = (key: string) => {
-        const isActive = activeExternalFilter === key;
-        let classes =
-          "summary-card bg-white dark:bg-slate-800 p-3 rounded-lg shadow-sm border flex flex-col justify-between cursor-pointer transition-all duration-200";
-        if (isActive) classes += " border-indigo-500 ring-2 ring-indigo-500/50 scale-[1.02] z-10";
-        else classes += " border-slate-200 dark:border-slate-700 hover:border-indigo-300";
-        return classes;
-      };
-
-      const siteCardsHtml = Object.entries(bySite)
-        .sort((a, b) => b[1].total - a[1].total)
+      const siteRowsHtml = Object.entries(bySite)
+        .sort((a, b) => {
+          const pctA = rawPct(a[1].delivered, a[1].total);
+          const pctB = rawPct(b[1].delivered, b[1].total);
+          if (pctB !== pctA) return pctB - pctA;
+          return b[1].total - a[1].total;
+        })
         .map(([site, st]) => {
-          const pct = st.total > 0 ? `${((st.delivered / st.total) * 100).toFixed(1)}%` : "0.0%";
+          const pctNum = rawPct(st.delivered, st.total);
+          const isActive = activeExternalFilter === site;
+          const color =
+            pctNum >= 50
+              ? { dot: "bg-emerald-500", bar: "bg-emerald-500", badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300", border: "border-slate-200/80 dark:border-slate-700" }
+              : pctNum >= 20
+                ? { dot: "bg-amber-500", bar: "bg-amber-500", badge: "bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300", border: "border-slate-200/80 dark:border-slate-700" }
+                : { dot: "bg-rose-500", bar: "bg-rose-500", badge: "bg-rose-50 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300", border: pctNum === 0 ? "border-rose-200/80 bg-rose-50/20 dark:border-rose-900/50" : "border-slate-200/80 dark:border-slate-700" };
+
           return `
-            <div class="${getExtCardClasses(site)}" data-ext-site="${site}">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <div class="flex items-center min-w-0">
-                  <div class="bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full h-7 w-7 flex items-center justify-center mr-2 flex-shrink-0">
-                    <i class="fas fa-warehouse text-xs"></i>
-                  </div>
-                  <div class="text-slate-700 dark:text-slate-200 text-[10px] font-extrabold uppercase tracking-wider truncate" title="${site}">${site}</div>
+            <div data-ext-site="${site}" class="cursor-pointer rounded-xl border ${color.border} p-3.5 hover:border-indigo-400 transition-all ${isActive ? "ring-2 ring-indigo-500/60 border-indigo-500" : ""}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0 ${color.dot}"></span>
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide truncate">${site}</span>
+                  <span class="text-xs ${pctNum === 0 ? "text-rose-500 font-medium" : "text-slate-500 dark:text-slate-400"}">${st.delivered} de ${st.total} entregas</span>
                 </div>
-                <span class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-1.5 py-0.5 rounded">${pct}</span>
+                <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                  <span>Desova: <strong class="text-slate-800 dark:text-slate-200">${st.unloadDone}/${st.unload}</strong></span>
+                  <span>Sem Desova: <strong class="${st.noUnload > 0 && st.noUnloadDone === 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-200"}">${st.noUnloadDone}/${st.noUnload}</strong></span>
+                  <span class="font-extrabold px-2 py-0.5 rounded-md ${color.badge}">${fmtPct(st.delivered, st.total)}</span>
+                </div>
               </div>
-              <div class="flex items-baseline justify-between mb-1.5">
-                <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${st.total}</span>
-                <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">${st.delivered} entregues</span>
-              </div>
-              <div class="border-t border-slate-100 dark:border-slate-700 pt-1.5 flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400">
-                <span>Desova: <strong class="text-slate-700 dark:text-slate-200">${st.unloadDone}/${st.unload}</strong></span>
-                <span>Sem Desova: <strong class="text-slate-700 dark:text-slate-200">${st.noUnloadDone}/${st.noUnload}</strong></span>
+              <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="${color.bar} h-full rounded-full transition-all duration-500" style="width: ${pctNum > 0 ? Math.max(pctNum, 2) : 0}%"></div>
               </div>
             </div>
           `;
@@ -1703,31 +1740,44 @@ function updateStats() {
         .join("");
 
       externalDeliveryStats.innerHTML = `
-        <div class="${getExtCardClasses("ALL_EXTERNAL")}" data-ext-site="ALL_EXTERNAL">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center min-w-0">
-              <div class="bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full h-7 w-7 flex items-center justify-center mr-2 flex-shrink-0">
-                <i class="fas fa-boxes text-xs"></i>
-              </div>
-              <div class="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-wider truncate">Total Externo</div>
+        <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums">
+          <div class="mb-4">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">ENTREGA EXTERNA</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativo de eficiência por armazém externo (ordenado por performance)</p>
+          </div>
+
+          <!-- 4 KPIs de Destaque no Topo -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            <div data-ext-site="ALL_EXTERNAL" class="cursor-pointer rounded-xl bg-slate-900 dark:bg-slate-950 text-white p-3.5 transition-all hover:opacity-95 ${activeExternalFilter === "ALL_EXTERNAL" ? "ring-2 ring-indigo-500" : ""}">
+              <div class="text-[11px] font-medium text-slate-300">Total Externo</div>
+              <div class="text-2xl font-black mt-1 leading-tight">${extTotal}</div>
             </div>
-            <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">${extPct}</span>
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Entregues</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${extDelivered}</span>
+                <span class="text-xs font-bold text-blue-600 dark:text-blue-400">${fmtPct(extDelivered, extTotal)}</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Com Desova</div>
+              <div class="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">${extUnloadTotal}</div>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Sem Desova</div>
+              <div class="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">${extNoUnloadTotal}</div>
+            </div>
           </div>
-          <div class="flex items-baseline justify-between mb-1.5">
-            <span class="text-lg font-extrabold text-slate-800 dark:text-slate-100">${extTotal}</span>
-            <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">${extDelivered} entregues</span>
-          </div>
-          <div class="border-t border-slate-100 dark:border-slate-700 pt-1.5 flex items-center justify-between text-[9px] text-slate-500 dark:text-slate-400">
-            <span>Desova: <strong class="text-slate-700 dark:text-slate-200">${extUnloadTotal}</strong></span>
-            <span>Sem Desova: <strong class="text-slate-700 dark:text-slate-200">${extNoUnloadTotal}</strong></span>
+
+          <!-- Lista de Armazéns Externos com Barras de Progresso -->
+          <div class="space-y-2.5">
+            ${siteRowsHtml}
           </div>
         </div>
-        ${siteCardsHtml}
       `;
     }
   }
 }
-
 
 function renderDeliveryDashboard(data: DeliveryRow[], activeTabId: string | null = null) {
   placeholder?.classList.add("hidden");
