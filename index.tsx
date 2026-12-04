@@ -224,7 +224,42 @@ const translations = {
     timeLineTab: "Tempo na Fila",
     STATUS_IN_LINE_OUTSIDE_BYD: "Na Fila Fora da BYD",
     saveDayConfirmTitle: "Arquivar o dia atual?",
-    : "Isso salvará a programação atual no histórico mensal e limpará o painel para a nova planilha do dia seguinte. Continuar?"
+saveDayConfirmMsg: "Isso salvará a programação atual no histórico mensal e limpará o painel para a nova planilha do dia seguinte. Continuar?",
+    priorityFilterLabel: "Prioridade",
+    allMonths: "Todos os meses",
+    bydFlowTitle: "FLUXO DE ENTREGA BYD",
+    bydFlowSubtitle: "Acompanhamento em tempo real da esteira de recebimento na planta",
+    inOperation: "Em Operação",
+    notCollected: "Não Coletados",
+    step1Scheduled: "1. Agendados",
+    baseLabel: "Base",
+    scheduledBydSub: "100% programado BYD",
+    step2InOperation: "2. Em Operação",
+    ofTotal: "do total",
+    activeContainers: "Containers ativos",
+    queueOutsideShort: "Fila Fora BYD",
+    awaitingUnloadShort: "Aguard. Desova",
+    step3Delivered: "3. Entregues",
+    unloadedSuccess: "Descarregados com sucesso",
+    erTitle: "DEVOLUÇÃO DE VAZIOS",
+    erSubtitle: "Operação de retorno (Swap)",
+    erNoData: "Sem dados",
+    erCritical: "Crítico",
+    erAttention: "Atenção",
+    erOnTrack: "No ritmo",
+    erReturnedShort: "Devolvido",
+    erScheduled: "Programado",
+    erReturned: "Devolvidos",
+    erPending: "Pendentes",
+    erPendingRate: "Taxa de pendência atual",
+    erEmptiesUnit: "vazios",
+    extTitle: "ENTREGA EXTERNA",
+    extSubtitle: "Comparativo de eficiência por armazém externo (ordenado por performance)",
+    extTotal: "Total Externo",
+    extWithUnload: "Com Desova",
+    extNoUnload: "Sem Desova",
+    extUnloadShort: "Desova",
+    extDeliveriesOf: (done: number, total: number) => `${done} de ${total} entregas`,
   },
   "en-US": {
     pageTitle: "KD Monitor Dashboard",
@@ -354,7 +389,7 @@ const translations = {
     timeLineTab: "Time in Line",
     STATUS_IN_LINE_OUTSIDE_BYD: "In Line outside BYD",
     saveDayConfirmTitle: "Archive Current Day?",
-    saveDayConfirmMsg: "This will save the current schedule to the monthly history and clear the dashboard for the new day's upload. Continue?"
+     "This will save the current schedule to the monthly history and clear the dashboard for the new day's upload. Continue?"
   },
   "zh-CN": {
     priorityFilterLabel: "优先级",
@@ -519,7 +554,7 @@ const translations = {
     timeLineTab: "排队时间",
     STATUS_IN_LINE_OUTSIDE_BYD: "厂外排队",
     saveDayConfirmTitle: "归档当天数据？",
-    saveDayConfirmMsg: "这会将当前计划保存到月度历史记录，并清空仪表板以便上传新一天的计划。是否继续？"
+     "这会将当前计划保存到月度历史记录，并清空仪表板以便上传新一天的计划。是否继续？"
   },
 };
 
