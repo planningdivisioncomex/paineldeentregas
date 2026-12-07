@@ -1591,73 +1591,75 @@ if (!summaryStats) return;
   const ringClass = (s: string, color = "ring-blue-500/60 border-blue-400") =>
     isStatusActive(s) ? `ring-2 ${color}` : "";
 
-  /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
+
+        </div>
+/* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
-<div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
       <!-- Cabeçalho -->
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-4">
         <div>
-          <h2 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">FLUXO DE ENTREGA BYD</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Acompanhamento em tempo real da esteira de recebimento na planta</p>
+          <h2 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">${t("bydFlowTitle")}</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t("bydFlowSubtitle")}</p>
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Entregues (${fmtPct(delivered, total)})</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Em Operação (${fmtPct(inOperation, total)})</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-600"></span>Não Coletados (${fmtPct(pending, total)})</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Backlog (${fmtPct(backlog, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>${t("delivered")} (${fmtPct(delivered, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>${t("inOperation")} (${fmtPct(inOperation, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 dark:bg-slate-600"></span>${t("notCollected")} (${fmtPct(pending, total)})</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>${t("statusBacklog")} (${fmtPct(backlog, total)})</span>
         </div>
       </div>
 
       <!-- Barra Empilhada 100% -->
       <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden flex gap-0.5 mb-5">
-        ${delivered > 0 ? `<div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${rawPct(delivered, total)}%" title="Entregues: ${delivered}"></div>` : ""}
-        ${inOperation > 0 ? `<div class="bg-blue-500 h-full transition-all duration-500" style="width: ${rawPct(inOperation, total)}%" title="Em Operação: ${inOperation}"></div>` : ""}
-        ${pending > 0 ? `<div class="bg-slate-300 dark:bg-slate-500 h-full transition-all duration-500" style="width: ${rawPct(pending, total)}%" title="Não Coletados: ${pending}"></div>` : ""}
-        ${backlog > 0 ? `<div class="bg-amber-500 h-full transition-all duration-500" style="width: ${rawPct(backlog, total)}%" title="Backlog: ${backlog}"></div>` : ""}
+        ${delivered > 0 ? `<div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${rawPct(delivered, total)}%" title="${t("delivered")}: ${delivered}"></div>` : ""}
+        ${inOperation > 0 ? `<div class="bg-blue-500 h-full transition-all duration-500" style="width: ${rawPct(inOperation, total)}%" title="${t("inOperation")}: ${inOperation}"></div>` : ""}
+        ${pending > 0 ? `<div class="bg-slate-300 dark:bg-slate-500 h-full transition-all duration-500" style="width: ${rawPct(pending, total)}%" title="${t("notCollected")}: ${pending}"></div>` : ""}
+        ${backlog > 0 ? `<div class="bg-amber-500 h-full transition-all duration-500" style="width: ${rawPct(backlog, total)}%" title="${t("statusBacklog")}: ${backlog}"></div>` : ""}
       </div>
 
-      <!-- Pipeline em 3 Blocos Empilhados (igual ao print de referência) -->
+      <!-- Pipeline em 3 Blocos -->
       <div class="space-y-3 mb-4">
         <!-- 1. Agendados -->
         <div data-status="ALL" class="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4 hover:border-blue-300 transition-all ${ringClass("ALL")}">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">1. Agendados</span>
-            <span class="text-[11px] font-medium text-slate-400">Base</span>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${t("step1Scheduled")}</span>
+            <span class="text-[11px] font-medium text-slate-400">${t("baseLabel")}</span>
           </div>
           <div class="text-3xl font-black text-slate-900 dark:text-white leading-tight">${total}</div>
-          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">100% programado BYD</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t("scheduledBydSub")}</div>
         </div>
 
-        <!-- 2. Em Operação (Card Consolidado 3 em 1) -->
+        <!-- 2. Em Operação -->
         <div data-status="EM_OPERACAO" class="cursor-pointer rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-4 hover:border-blue-300 transition-all ${ringClass("EM_OPERACAO")}">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-blue-500"></span>2. Em Operação
+              <span class="w-2 h-2 rounded-full bg-blue-500"></span>${t("step2InOperation")}
             </span>
-            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/40 px-2.5 py-0.5 rounded-md">${fmtPct(inOperation, total)} do total</span>
+            <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/40 px-2.5 py-0.5 rounded-md">${fmtPct(inOperation, total)} ${t("ofTotal")}</span>
           </div>
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div class="text-3xl font-black text-blue-600 dark:text-blue-400 leading-tight">${inOperation}</div>
-              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Containers ativos</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t("activeContainers")}</div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1 md:max-w-xl">
               <div data-status="A CAMINHO" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("A CAMINHO")}">
-                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">A Caminho</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("inTransit")}</div>
                 <div class="flex items-baseline gap-1.5 mt-1">
                   <span class="text-lg font-extrabold text-slate-900 dark:text-white">${inTransit}</span>
                   <span class="text-[11px] text-slate-400">${fmtPct(inTransit, total)}</span>
                 </div>
               </div>
               <div data-status="IN LINE OUTSIDE BYD" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("IN LINE OUTSIDE BYD")}">
-                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Fila Fora BYD</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("queueOutsideShort")}</div>
                 <div class="flex items-baseline gap-1.5 mt-1">
                   <span class="text-lg font-extrabold text-slate-900 dark:text-white">${inLineOutsideByd}</span>
                   <span class="text-[11px] text-slate-400">${fmtPct(inLineOutsideByd, total)}</span>
                 </div>
               </div>
               <div data-status="AGUARDANDO DESOVA" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("AGUARDANDO DESOVA")}">
-                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Aguard. Desova</div>
+                <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("awaitingUnloadShort")}</div>
                 <div class="flex items-baseline gap-1.5 mt-1">
                   <span class="text-lg font-extrabold text-slate-900 dark:text-white">${awaitingUnload}</span>
                   <span class="text-[11px] text-slate-400">${fmtPct(awaitingUnload, total)}</span>
@@ -1670,19 +1672,19 @@ if (!summaryStats) return;
         <!-- 3. Entregues -->
         <div data-status="ENTREGUE" class="cursor-pointer rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 hover:border-emerald-400 transition-all ${ringClass("ENTREGUE", "ring-emerald-500/60 border-emerald-500")}">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">3. Entregues</span>
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">${t("step3Delivered")}</span>
             <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/50 px-2.5 py-0.5 rounded-md">${fmtPct(delivered, total)}</span>
           </div>
           <div class="text-3xl font-black text-emerald-700 dark:text-emerald-400 leading-tight">${delivered}</div>
-          <div class="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">Descarregados com sucesso</div>
+          <div class="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">${t("unloadedSuccess")}</div>
         </div>
       </div>
 
-<!-- 4º Quadrante: Não Coletados, Backlog, Adiados e Cancelados (sem título) -->
+      <!-- 4º Quadrante: Não Coletados, Backlog, Adiados e Cancelados -->
       <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div data-status="PENDENTE" class="cursor-pointer rounded-lg border border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 px-3 py-2.5 hover:border-blue-400 transition-all ${ringClass("PENDENTE")}">
-            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Não Coletados</div>
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("notCollected")}</div>
             <div class="flex items-baseline gap-1.5 mt-1">
               <span class="text-lg font-extrabold text-slate-900 dark:text-white">${pending}</span>
               <span class="text-[11px] text-slate-400">${fmtPct(pending, total)}</span>
@@ -1690,7 +1692,7 @@ if (!summaryStats) return;
           </div>
 
           <div data-status="BACKLOG" class="cursor-pointer rounded-lg border px-3 py-2.5 transition-all ${backlog > 0 ? "border-amber-200 dark:border-amber-700/70 bg-amber-50/60 dark:bg-amber-900/20 hover:border-amber-400" : "border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 hover:border-slate-300"} ${ringClass("BACKLOG", "ring-amber-500/60 border-amber-500")}">
-            <div class="text-[11px] font-medium ${backlog > 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}">Backlog</div>
+            <div class="text-[11px] font-medium ${backlog > 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-500 dark:text-slate-400"}">${t("statusBacklog")}</div>
             <div class="flex items-baseline gap-1.5 mt-1">
               <span class="text-lg font-extrabold ${backlog > 0 ? "text-amber-700 dark:text-amber-300" : "text-slate-400"}">${backlog}</span>
               <span class="text-[11px] ${backlog > 0 ? "text-amber-600/80 dark:text-amber-400/80" : "text-slate-400"}">${fmtPct(backlog, total)}</span>
@@ -1698,7 +1700,7 @@ if (!summaryStats) return;
           </div>
 
           <div data-status="ADIADO" class="cursor-pointer rounded-lg border px-3 py-2.5 transition-all ${postponed > 0 ? "border-indigo-200 dark:border-indigo-700/70 bg-indigo-50/50 dark:bg-indigo-900/20 hover:border-indigo-400" : "border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 hover:border-slate-300"} ${ringClass("ADIADO")}">
-            <div class="text-[11px] font-medium ${postponed > 0 ? "text-indigo-700 dark:text-indigo-400" : "text-slate-500 dark:text-slate-400"}">Adiados</div>
+            <div class="text-[11px] font-medium ${postponed > 0 ? "text-indigo-700 dark:text-indigo-400" : "text-slate-500 dark:text-slate-400"}">${t("postponed")}</div>
             <div class="flex items-baseline gap-1.5 mt-1">
               <span class="text-lg font-extrabold ${postponed > 0 ? "text-indigo-700 dark:text-indigo-300" : "text-slate-400"}">${postponed}</span>
               <span class="text-[11px] text-slate-400">${fmtPct(postponed, total)}</span>
@@ -1706,7 +1708,7 @@ if (!summaryStats) return;
           </div>
 
           <div data-status="CANCELADO" class="cursor-pointer rounded-lg border px-3 py-2.5 transition-all ${canceled > 0 ? "border-rose-200 dark:border-rose-700/70 bg-rose-50/50 dark:bg-rose-900/20 hover:border-rose-400" : "border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 hover:border-slate-300"} ${ringClass("CANCELADO", "ring-rose-500/60 border-rose-400")}">
-            <div class="text-[11px] font-medium ${canceled > 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"}">Cancelados</div>
+            <div class="text-[11px] font-medium ${canceled > 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"}">${t("canceled")}</div>
             <div class="flex items-baseline gap-1.5 mt-1">
               <span class="text-lg font-extrabold ${canceled > 0 ? "text-rose-700 dark:text-rose-300" : "text-slate-400"}">${canceled}</span>
               <span class="text-[11px] text-slate-400">${fmtPct(canceled, total)}</span>
@@ -1714,9 +1716,10 @@ if (!summaryStats) return;
           </div>
         </div>
       </div>
+    </div>
   `;
 
-  /* ================= BLOCO 2 (ESQUERDA): DEVOLUÇÃO DE VAZIOS ================= */
+  /* ================= BLOCO 2: DEVOLUÇÃO DE VAZIOS ================= */
   if (emptyReturnSection && emptyReturnStats) {
     const emptyReturnRows = dataForStats.filter((d) => isEmptyReturnOperation(d));
     const erProgramado = emptyReturnRows.length;
@@ -1727,12 +1730,12 @@ if (!summaryStats) return;
 
     const erBadge =
       erProgramado === 0
-        ? { label: "Sem dados", cls: "bg-slate-100 text-slate-500" }
+        ? { label: t("erNoData"), cls: "bg-slate-100 text-slate-500" }
         : erPendPctNum >= 50
-          ? { label: "Crítico", cls: "bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800" }
+          ? { label: t("erCritical"), cls: "bg-rose-50 text-rose-600 border border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800" }
           : erPendPctNum >= 20
-            ? { label: "Atenção", cls: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800" }
-            : { label: "No ritmo", cls: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800" };
+            ? { label: t("erAttention"), cls: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800" }
+            : { label: t("erOnTrack"), cls: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800" };
 
     const radius = 38;
     const circumference = 2 * Math.PI * radius;
@@ -1743,13 +1746,13 @@ if (!summaryStats) return;
       <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 mb-4">
           <div>
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">DEVOLUÇÃO DE VAZIOS</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Operação de retorno (Swap)</p>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">${t("erTitle")}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t("erSubtitle")}</p>
           </div>
           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${erBadge.cls}">${erBadge.label}</span>
         </div>
 
-<div class="flex items-center gap-5 my-2">
+        <div class="flex items-center gap-5 my-2">
           <!-- Donut SVG -->
           <div class="relative w-24 h-24 shrink-0">
             <svg class="w-full h-full -rotate-90" viewBox="0 0 96 96">
@@ -1760,23 +1763,23 @@ if (!summaryStats) return;
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span class="text-base font-black text-slate-900 dark:text-white leading-none">${fmtPct(erDevolvido, erProgramado)}</span>
-              <span class="text-[10px] text-slate-400 mt-0.5">Devolvido</span>
+              <span class="text-[10px] text-slate-400 mt-0.5">${t("erReturnedShort")}</span>
             </div>
           </div>
 
           <!-- Métricas clicáveis -->
-         <div class="flex-1 space-y-3">
+          <div class="flex-1 space-y-3">
             <div data-er-status="PROGRAMADO" class="cursor-pointer pb-2.5 border-b border-slate-100 dark:border-slate-700 rounded px-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-all ${activeEmptyReturnFilter === "PROGRAMADO" ? "ring-2 ring-teal-500/60" : ""}">
-              <div class="text-[11px] text-slate-400 font-medium">Programado</div>
+              <div class="text-[11px] text-slate-400 font-medium">${t("erScheduled")}</div>
               <div class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${erProgramado}</div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div data-er-status="DEVOLVIDO" class="cursor-pointer rounded px-1.5 py-1 -mx-1.5 hover:bg-emerald-50/60 dark:hover:bg-emerald-900/20 transition-all ${activeEmptyReturnFilter === "DEVOLVIDO" ? "ring-2 ring-emerald-500/60" : ""}">
-                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Devolvidos</div>
+                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">${t("erReturned")}</div>
                 <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight">${erDevolvido}</div>
               </div>
               <div data-er-status="PENDENTE" class="cursor-pointer rounded px-1.5 py-1 -mx-1.5 hover:bg-rose-50/60 dark:hover:bg-rose-900/20 transition-all ${activeEmptyReturnFilter === "PENDENTE" ? "ring-2 ring-rose-500/60" : ""}">
-                <div class="text-[11px] text-rose-600 dark:text-rose-400 font-medium">Pendentes</div>
+                <div class="text-[11px] text-rose-600 dark:text-rose-400 font-medium">${t("erPending")}</div>
                 <div class="text-lg font-extrabold text-rose-600 dark:text-rose-400 leading-tight">${erPendente}</div>
               </div>
             </div>
@@ -1785,16 +1788,16 @@ if (!summaryStats) return;
 
         <!-- Rodapé Taxa de Pendência -->
         <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between text-xs">
-          <span class="text-slate-500 dark:text-slate-400">Taxa de pendência atual</span>
+          <span class="text-slate-500 dark:text-slate-400">${t("erPendingRate")}</span>
           <span class="font-extrabold ${erPendPctNum >= 50 ? "text-rose-600 dark:text-rose-400" : erPendPctNum >= 20 ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"}">
-            ${fmtPct(erPendente, erProgramado)} (${erPendente} vazios)
+            ${fmtPct(erPendente, erProgramado)} (${erPendente} ${t("erEmptiesUnit")})
           </span>
         </div>
       </div>
     `;
   }
 
-  /* ================== BLOCO 2 (DIREITA): ENTREGA EXTERNA ================== */
+  /* ================== BLOCO 2: ENTREGA EXTERNA ================== */
   if (externalDeliverySection && externalDeliveryStats) {
     const externalRows = dataForStats.filter((d) => isExternalDeliveryRow(d));
     externalDeliverySection.classList.toggle("hidden", externalRows.length === 0);
@@ -1845,11 +1848,11 @@ if (!summaryStats) return;
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-2 h-2 rounded-full shrink-0 ${color.dot}"></span>
                   <span class="text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide truncate">${site}</span>
-                  <span class="text-xs ${pctNum === 0 ? "text-rose-500 font-medium" : "text-slate-500 dark:text-slate-400"}">${st.delivered} de ${st.total} entregas</span>
+                  <span class="text-xs ${pctNum === 0 ? "text-rose-500 font-medium" : "text-slate-500 dark:text-slate-400"}">${t("extDeliveriesOf", st.delivered, st.total)}</span>
                 </div>
                 <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span>Desova: <strong class="text-slate-800 dark:text-slate-200">${st.unloadDone}/${st.unload}</strong></span>
-                  <span>Sem Desova: <strong class="${st.noUnload > 0 && st.noUnloadDone === 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-200"}">${st.noUnloadDone}/${st.noUnload}</strong></span>
+                  <span>${t("extUnloadShort")}: <strong class="text-slate-800 dark:text-slate-200">${st.unloadDone}/${st.unload}</strong></span>
+                  <span>${t("extNoUnload")}: <strong class="${st.noUnload > 0 && st.noUnloadDone === 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-200"}">${st.noUnloadDone}/${st.noUnload}</strong></span>
                   <span class="font-extrabold px-2 py-0.5 rounded-md ${color.badge}">${fmtPct(st.delivered, st.total)}</span>
                 </div>
               </div>
@@ -1864,29 +1867,29 @@ if (!summaryStats) return;
       externalDeliveryStats.innerHTML = `
         <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full">
           <div class="mb-4">
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">ENTREGA EXTERNA</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Comparativo de eficiência por armazém externo (ordenado por performance)</p>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wide">${t("extTitle")}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${t("extSubtitle")}</p>
           </div>
 
           <!-- 4 KPIs de Destaque no Topo -->
-         <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div data-ext-site="ALL_EXTERNAL" class="cursor-pointer rounded-xl bg-slate-900 dark:bg-slate-950 text-white p-3.5 transition-all hover:opacity-95 ${activeExternalFilter === "ALL_EXTERNAL" ? "ring-2 ring-indigo-500" : ""}">
-              <div class="text-[11px] font-medium text-slate-300">Total Externo</div>
+              <div class="text-[11px] font-medium text-slate-300">${t("extTotal")}</div>
               <div class="text-2xl font-black mt-1 leading-tight">${extTotal}</div>
             </div>
             <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Entregues</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("delivered")}</div>
               <div class="flex items-baseline gap-1.5 mt-1">
                 <span class="text-2xl font-black text-slate-900 dark:text-white leading-tight">${extDelivered}</span>
                 <span class="text-xs font-bold text-blue-600 dark:text-blue-400">${fmtPct(extDelivered, extTotal)}</span>
               </div>
             </div>
             <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Com Desova</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("extWithUnload")}</div>
               <div class="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">${extUnloadTotal}</div>
             </div>
             <div class="rounded-xl border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5">
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Sem Desova</div>
+              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${t("extNoUnload")}</div>
               <div class="text-2xl font-black text-slate-900 dark:text-white mt-1 leading-tight">${extNoUnloadTotal}</div>
             </div>
           </div>
