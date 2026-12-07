@@ -2184,7 +2184,6 @@ function renderDeliveryDashboard(data: DeliveryRow[], activeTabId: string | null
                   <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">${row["BONDED WAREHOUSE"] || "-"}</td>
                   <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 font-medium">${row["DELIVERY SITE"] || "-"}</td>
                   <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 font-medium">${row["ONLINE DATE"] ? formatDate(row["ONLINE DATE"]) : "-"}</td>
-                  <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 font-medium">${row["ONLINE DATE"] ? formatDate(row["ONLINE DATE"]) : "-"}</td>
                   <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 font-medium">${row["LOT"] || "-"}</td>
                   <td class="px-4 py-3 text-xs" onclick="event.stopPropagation()">
                     <select class="pareto-select bg-white dark:bg-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-500 text-xs rounded-md p-1 w-full" data-row-id="${row._id}">
