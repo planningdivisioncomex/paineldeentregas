@@ -589,7 +589,7 @@ saveDayConfirmMsg: "Isso salvará a programação atual no histórico mensal e l
     timeLineTab: "排队时间",
     STATUS_IN_LINE_OUTSIDE_BYD: "厂外排队",
     saveDayConfirmTitle: "归档当天数据？",
-     "这会将当前计划保存到月度历史记录，并清空仪表板以便上传新一天的计划。是否继续？"
+    saveDayConfirmMsg: "这会将当前计划保存到月度历史记录，并清空仪表板以便上传新一天的计划。是否继续？"
   },
 };
 
