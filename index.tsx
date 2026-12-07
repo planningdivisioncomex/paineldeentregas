@@ -1591,8 +1591,6 @@ if (!summaryStats) return;
   const ringClass = (s: string, color = "ring-blue-500/60 border-blue-400") =>
     isStatusActive(s) ? `ring-2 ${color}` : "";
 
-
-        </div>
 /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm p-5 tabular-nums h-full flex flex-col justify-between">
