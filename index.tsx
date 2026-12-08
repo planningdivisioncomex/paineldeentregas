@@ -1584,6 +1584,8 @@ if (!summaryStats) return;
   const activeStatusList = activeStatusFilter ? activeStatusFilter.split(",") : [];
   const isStatusActive = (s: string) =>
     activeStatusList.includes(s) || (activeStatusList.length === 0 && s === "ALL" && !activeEmptyReturnFilter && !activeExternalFilter);
+  const ringClass = (s: string, color = "ring-blue-500/60 border-blue-400") =>
+    isStatusActive(s) ? `ring-2 ${color}` : "";
 
 /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
