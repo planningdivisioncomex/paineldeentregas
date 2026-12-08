@@ -1437,9 +1437,6 @@ if (activeStatusFilter) {
       });
     });
 }
-    } else {
-      filteredData = filteredData.filter((row) => normalizeText(row["STATUS"] || "") === activeStatusFilter);
-    }
 
   // --- ADICIONE AQUI ---
   if (activeEmptyReturnFilter) {
