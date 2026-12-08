@@ -2678,9 +2678,10 @@ function renderCharts(data: DeliveryRow[]) {
      return;
   }
 
-    const statusColors: Record<string, string> = {
+const statusColors: Record<string, string> = {
       "ENTREGUE": "#22c55e",
       "A CAMINHO": "#3b82f6",
+      "IN LINE OUTSIDE BYD": "#0ea5e9",
       "AGUARDANDO DESOVA": "#a855f7",
       "BACKLOG": "#f97316",
       "PENDENTE": "#64748b",
@@ -2688,17 +2689,27 @@ function renderCharts(data: DeliveryRow[]) {
       "CANCELADO": "#ef4444"
     };
 
-    const statusLabels = [t("delivered"), t("inTransit"), t("awaitingUnload"), t("statusBacklog"), t("pending"), t("postponed"), t("canceled")];
+    const statusLabels = [
+      t("delivered"),
+      t("inTransit"),
+      t("STATUS_IN_LINE_OUTSIDE_BYD"),
+      t("awaitingUnload"),
+      t("statusBacklog"),
+      t("pending"),
+      t("postponed"),
+      t("canceled")
+    ];
     
     function getStatusIndex(s: string) {
       if (s === "ENTREGUE") return 0;
       if (s === "A CAMINHO") return 1;
-      if (s === "AGUARDANDO DESOVA") return 2;
-      if (s === "BACKLOG") return 3;
-      if (s === "PENDENTE") return 4;
-      if (s === "ADIADO") return 5;
-      if (s === "CANCELADO") return 6;
-      return 4;
+      if (s === "IN LINE OUTSIDE BYD") return 2;
+      if (s === "AGUARDANDO DESOVA") return 3;
+      if (s === "BACKLOG") return 4;
+      if (s === "PENDENTE") return 5;
+      if (s === "ADIADO") return 6;
+      if (s === "CANCELADO") return 7;
+      return 5;
     }
 
     const customLegendHTML = `
@@ -2715,7 +2726,7 @@ function renderCharts(data: DeliveryRow[]) {
       </div>
     `;
 
-    let overallCounts = [0, 0, 0, 0, 0, 0, 0];
+    let overallCounts = [0, 0, 0, 0, 0, 0, 0, 0];
   data.forEach((row) => {
     let s = normalizeText(row["STATUS"] || "PENDENTE");
     overallCounts[getStatusIndex(s)]++;
@@ -2724,12 +2735,13 @@ function renderCharts(data: DeliveryRow[]) {
   const total = data.length;
   const delivered = overallCounts[0];
   const inTransit = overallCounts[1];
-  const waiting = overallCounts[2];
-  const backlogStat = overallCounts[3];
-  const pending = overallCounts[4];
+  const inLine = overallCounts[2];
+  const waiting = overallCounts[3];
+  const backlogStat = overallCounts[4];
+  const pending = overallCounts[5];
   
   const efficiency = total > 0 ? ((delivered / total) * 100).toFixed(1) : "0.0";
-  const progressPct = total > 0 ? (((delivered + inTransit + waiting + backlogStat) / total) * 100).toFixed(1) : "0.0";
+  const progressPct = total > 0 ? (((delivered + inTransit + inLine + waiting + backlogStat) / total) * 100).toFixed(1) : "0.0";
 
   chartsContent.innerHTML = `
     <div class="space-y-6 pb-8">
@@ -2926,7 +2938,7 @@ function renderCharts(data: DeliveryRow[]) {
   data.forEach((row) => {
     const rawVal = chartGroupBy === "lot" ? row["LOT"] : row["PO SAP"];
     const key = String(rawVal || "N/A").trim() || "N/A";
-    if (!groupStats[key]) groupStats[key] = { total: 0, done: 0, statusCounts: [0,0,0,0,0,0,0], carriers: new Set(), operations: new Set() };
+    if (!groupStats[key]) groupStats[key] = { total: 0, done: 0, statusCounts: [0,0,0,0,0,0,0,0], carriers: new Set(), operations: new Set() };
     groupStats[key].total++;
     const status = normalizeText(row["STATUS"] || "PENDENTE");
     if (status === "ENTREGUE") groupStats[key].done++;
@@ -3161,7 +3173,7 @@ function renderCharts(data: DeliveryRow[]) {
   const carrierStats: Record<string, number[]> = {};
   data.forEach((row) => {
     const carrier = String(row["TRANSPORTATION COMPANY"] || "N/A").trim().toUpperCase() || "N/A";
-    if (!carrierStats[carrier]) carrierStats[carrier] = [0, 0, 0, 0, 0];
+ if (!carrierStats[carrier]) carrierStats[carrier] = [0, 0, 0, 0, 0, 0, 0, 0];
     carrierStats[carrier][getStatusIndex(normalizeText(row["STATUS"] || "PENDENTE"))]++;
   });
 
@@ -3195,7 +3207,7 @@ function renderCharts(data: DeliveryRow[]) {
   const warehouseStats: Record<string, number[]> = {};
   data.forEach((row) => {
     const wh = String(row["BONDED WAREHOUSE"] || "N/A").trim().toUpperCase() || "N/A";
-    if (!warehouseStats[wh]) warehouseStats[wh] = [0, 0, 0, 0, 0];
+ if (!warehouseStats[wh]) warehouseStats[wh] = [0, 0, 0, 0, 0, 0, 0, 0];
     warehouseStats[wh][getStatusIndex(normalizeText(row["STATUS"] || "PENDENTE"))]++;
   });
 
