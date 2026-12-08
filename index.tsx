@@ -1409,34 +1409,33 @@ function applyFiltersAndRender(activeTabId: string | null = null) {
   if (showOnlyPriority) {
     filteredData = filteredData.filter((row) => isPriorityRow(row));
   }
+if (activeStatusFilter) {
+    filteredData = filteredData.filter((row) => !isExternalDeliveryRow(row) && !normalizeText(row["OPERATION SCOPE"] || "").includes("EMPTY RETURN"));
+    const selectedStatuses = activeStatusFilter.split(",");
 
- if (activeStatusFilter) {
-filteredData = filteredData.filter((row) => !isExternalDeliveryRow(row) && !normalizeText(row["OPERATION SCOPE"] || "").includes("EMPTY RETURN"));
-    if (activeStatusFilter === "PENDENTE") {
-      filteredData = filteredData.filter((row) => {
-        const status = normalizeText(row["STATUS"] || "");
-        return !["ENTREGUE", "A CAMINHO", "ADIADO", "CANCELADO", "AGUARDANDO DESOVA", "IN LINE OUTSIDE BYD"].includes(status);
+    filteredData = filteredData.filter((row) => {
+      const status = normalizeText(row["STATUS"] || "");
+      return selectedStatuses.some((target) => {
+        if (target === "PENDENTE") {
+          return !["ENTREGUE", "A CAMINHO", "ADIADO", "CANCELADO", "AGUARDANDO DESOVA", "BACKLOG", "IN LINE OUTSIDE BYD"].includes(status);
+        }
+        if (target === "ENTREGUE") {
+          return status === "ENTREGUE" && isRowCompletedInOperationalTime(row);
+        }
+        if (target === "AGUARDANDO DESOVA") {
+          return status === "AGUARDANDO DESOVA" || (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row));
+        }
+        if (target === "EM_OPERACAO") {
+          return (
+            status === "A CAMINHO" ||
+            status === "IN LINE OUTSIDE BYD" ||
+            status === "AGUARDANDO DESOVA" ||
+            (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row))
+          );
+        }
+        return status === target;
       });
-    } else if (activeStatusFilter === "ENTREGUE") {
-      filteredData = filteredData.filter((row) => {
-        const status = normalizeText(row["STATUS"] || "");
-        return status === "ENTREGUE" && isRowCompletedInOperationalTime(row);
-      });
-    } else if (activeStatusFilter === "AGUARDANDO DESOVA") {
-      filteredData = filteredData.filter((row) => {
-        const status = normalizeText(row["STATUS"] || "");
-        return status === "AGUARDANDO DESOVA" || (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row));
-      });
-      } else if (activeStatusFilter === "EM_OPERACAO") {
-      filteredData = filteredData.filter((row) => {
-        const status = normalizeText(row["STATUS"] || "");
-        return (
-          status === "A CAMINHO" ||
-          status === "IN LINE OUTSIDE BYD" ||
-          status === "AGUARDANDO DESOVA" ||
-          (status === "ENTREGUE" && !isRowCompletedInOperationalTime(row))
-        );
-      });
+    });
     } else {
       filteredData = filteredData.filter((row) => normalizeText(row["STATUS"] || "") === activeStatusFilter);
     }
