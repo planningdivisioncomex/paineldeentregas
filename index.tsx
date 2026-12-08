@@ -1584,11 +1584,9 @@ if (!summaryStats) return;
 
   const inOperation = inTransit + inLineOutsideByd + awaitingUnload;
 
+  const activeStatusList = activeStatusFilter ? activeStatusFilter.split(",") : [];
   const isStatusActive = (s: string) =>
-    activeStatusFilter === s || (activeStatusFilter === null && s === "ALL" && !activeEmptyReturnFilter && !activeExternalFilter);
-
-  const ringClass = (s: string, color = "ring-blue-500/60 border-blue-400") =>
-    isStatusActive(s) ? `ring-2 ${color}` : "";
+    activeStatusList.includes(s) || (activeStatusList.length === 0 && s === "ALL" && !activeEmptyReturnFilter && !activeExternalFilter);
 
 /* ===================== BLOCO 1: FLUXO DE ENTREGA BYD ===================== */
   summaryStats.innerHTML = `
@@ -2617,20 +2615,23 @@ summaryStats?.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement).closest<HTMLDivElement>("[data-status]");
   if (card) {
     const s = card.dataset.status!;
+    const multiSelectable = ["A CAMINHO", "IN LINE OUTSIDE BYD", "AGUARDANDO DESOVA"];
     activeEmptyReturnFilter = null;
     activeExternalFilter = null;
-    activeStatusFilter = s === "ALL" ? null : activeStatusFilter === s ? null : s;
-    applyFiltersAndRender();
-  }
-});
 
-emptyReturnStats?.addEventListener("click", (e) => {
-  const card = (e.target as HTMLElement).closest<HTMLDivElement>("[data-er-status]");
-  if (card) {
-    const s = card.dataset.erStatus as "PROGRAMADO" | "DEVOLVIDO" | "PENDENTE";
-    activeStatusFilter = null;
-    activeExternalFilter = null;
-    activeEmptyReturnFilter = activeEmptyReturnFilter === s ? null : s;
+    if (s === "ALL") {
+      activeStatusFilter = null;
+    } else if (multiSelectable.includes(s)) {
+      const currentList = activeStatusFilter
+        ? activeStatusFilter.split(",").filter((item) => multiSelectable.includes(item))
+        : [];
+      const nextList = currentList.includes(s)
+        ? currentList.filter((item) => item !== s)
+        : [...currentList, s];
+      activeStatusFilter = nextList.length > 0 ? nextList.join(",") : null;
+    } else {
+      activeStatusFilter = activeStatusFilter === s ? null : s;
+    }
     applyFiltersAndRender();
   }
 });
