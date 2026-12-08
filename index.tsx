@@ -4763,7 +4763,7 @@ fileUpload?.addEventListener("change", (e) => {
         if (d["BL"]) existingMap.set(normalizeText(d["BL"]), d);
       });
 
-      deliveryData = rawData.slice(hRow + 1).filter(r => safeValue(r[col.CONTAINER]) || safeValue(r[col.BL])).map((r) => {
+      deliveryData = rawData.slice(hRow + 1).filter(r => safeValue(r[col.CONTAINER]) || safeValue(r[col.BL]) || safeValue(r[col.N_EMPTY_CNTR])).map((r) => {
         const obj: any = {};
         headers.forEach((h, i) => { if (h) obj[String(h).trim()] = safeValue(r[i]); });
         
@@ -4774,7 +4774,7 @@ fileUpload?.addEventListener("change", (e) => {
         obj["COST JUSTIFICATION"] = col.COST_JUSTIFICATION >= 0 ? safeValue(r[col.COST_JUSTIFICATION]) : "";
         obj["OPERATION SCOPE"] = col.OPERATION_SCOPE >= 0 ? safeValue(r[col.OPERATION_SCOPE]) : (obj["OPERATION SCOPE"] || "");
         obj["TRANSPORTATION COMPANY"] = col.TRANSPORTATION_COMPANY >= 0 ? safeValue(r[col.TRANSPORTATION_COMPANY]) : "";
-        obj["CONTAINER"] = col.CONTAINER >= 0 ? safeValue(r[col.CONTAINER]) : "";
+        obj["CONTAINER"] = (col.CONTAINER >= 0 ? safeValue(r[col.CONTAINER]) : "") || (col.N_EMPTY_CNTR >= 0 ? safeValue(r[col.N_EMPTY_CNTR]) : "");
         obj["BL"] = col.BL >= 0 ? safeValue(r[col.BL]) : "";
         obj["VESSEL"] = col.VESSEL >= 0 ? safeValue(r[col.VESSEL]) : "";
         obj["BONDED WAREHOUSE"] = col.BONDED_WAREHOUSE >= 0 ? safeValue(r[col.BONDED_WAREHOUSE]) : "";
